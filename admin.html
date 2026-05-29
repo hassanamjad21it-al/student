@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>لوحة الإدارة – المعهد</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0d2240; --blue: #1a4a8a; --accent: #e8a020;
+      --light: #f0f6ff; --white: #fff; --text: #1c2b3a;
+      --muted: #6b7f96; --green: #1a7a4a; --red: #c0392b;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #f0f5fb;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    nav {
+      background: var(--navy);
+      padding: 0 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    nav .brand { color: #fff; font-size: 1.1rem; font-weight: 700; display:flex; align-items:center; gap:10px; }
+    nav .brand span { font-size: 1.5rem; }
+
+    .btn {
+      padding: 9px 22px; border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; border: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-accent  { background: var(--accent); color: var(--navy); }
+    .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.3); color: #fff; }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+    .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(26,74,138,0.25); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px; margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff; border-radius: 16px; padding: 22px 20px;
+      box-shadow: 0 2px 14px rgba(13,34,64,0.07);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-card .num  { font-size: 2rem; font-weight: 900; color: var(--blue); }
+    .stat-card .lbl  { font-size: 0.82rem; color: var(--muted); }
+    .stat-card .icon { font-size: 1.6rem; margin-bottom: 4px; }
+
+    .controls {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+    }
+    .controls h2 { font-size: 1.1rem; font-weight: 700; }
+    .controls .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    input[type="search"] {
+      padding: 9px 14px; border: 1.5px solid #d8e3ef;
+      border-radius: 10px; font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem; outline: none; width: 220px; direction: rtl;
+    }
+    input[type="search"]:focus { border-color: var(--blue); }
+
+    .table-wrap {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 2px 14px rgba(13,34,64,0.07); overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    thead { background: var(--navy); }
+    thead th {
+      padding: 14px 16px; text-align: right;
+      color: rgba(255,255,255,0.85); font-size: 0.82rem;
+      font-weight: 600; letter-spacing: 0.5px;
+    }
+    tbody tr { border-bottom: 1px solid #edf2f8; transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f5f9ff; }
+    tbody td { padding: 12px 16px; font-size: 0.88rem; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 50px; font-size: 0.75rem; font-weight: 600;
+    }
+    .badge-blue  { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .loading { text-align: center; padding: 40px; color: var(--muted); }
+
+    .toast {
+      position: fixed; top: 20px; left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      padding: 12px 24px; border-radius: 50px;
+      color: #fff; font-size: 0.9rem; font-weight: 600;
+      transition: transform 0.4s cubic-bezier(.34,1.56,.64,1); z-index: 999;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { background: linear-gradient(120deg,#1a7a4a,#23a05e); }
+    .toast.error   { background: linear-gradient(120deg,#c0392b,#e74c3c); }
+
+    @media (max-width: 600px) {
+      nav { padding: 0 16px; }
+      main { padding: 20px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <div class="brand"><span>🎓</span> لوحة إدارة المعهد</div>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-accent" onclick="downloadExcel()">⬇ تحميل Excel</button>
+    <a href="index.html" class="btn btn-outline">📋 صفحة التسجيل</a>
+  </div>
+</nav>
+
+<main>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="icon">👨‍🎓</div>
+      <div class="num" id="totalCount">—</div>
+      <div class="lbl">إجمالي الطلاب</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">📚</div>
+      <div class="num" id="topCourse">—</div>
+      <div class="lbl">الكورس الأكثر طلباً</div>
+    </div>
+    <div class="stat-card">
+      <div class="icon">🗓</div>
+      <div class="num" id="todayCount">—</div>
+      <div class="lbl">مسجلون اليوم</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <h2>📋 قائمة الطلاب المسجلين</h2>
+    <div class="actions">
+      <input type="search" id="searchBox" placeholder="🔍 ابحث عن طالب..." oninput="filterTable()"/>
+      <button class="btn btn-blue" onclick="loadStudents()">🔄 تحديث</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="loading" id="loading">⏳ جاري التحميل...</div>
+    <table id="studentsTable" style="display:none">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الاسم الكامل</th>
+          <th>رقم الهاتف</th>
+          <th>البريد الإلكتروني</th>
+          <th>المرحلة</th>
+          <th>الكورس</th>
+          <th>تاريخ التسجيل</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="icon">📭</div>
+      <p>لا يوجد طلاب مسجلون بعد</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  const BACKEND = "http://localhost:5000"; // ← غيّر هذا عند النشر
+  let allStudents = [];
+
+  function showToast(msg, type = "success") {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  async function loadStudents() {
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("studentsTable").style.display = "none";
+    document.getElementById("emptyState").style.display = "none";
+
+    try {
+      const [studRes, statsRes] = await Promise.all([
+        fetch(`${BACKEND}/students`),
+        fetch(`${BACKEND}/stats`)
+      ]);
+      const studData  = await studRes.json();
+      const statsData = await statsRes.json();
+
+      allStudents = studData.students || [];
+      renderTable(allStudents);
+      renderStats(statsData);
+    } catch(e) {
+      showToast("تعذر الاتصال بالخادم", "error");
+      document.getElementById("loading").style.display = "none";
+    }
+  }
+
+  function renderStats(stats) {
+    document.getElementById("totalCount").textContent = stats.total;
+    const courses = stats.byCourse || {};
+    const top = Object.entries(courses).sort((a,b) => b[1]-a[1])[0];
+    document.getElementById("topCourse").textContent = top ? top[0] : "—";
+    const today = new Date().toISOString().slice(0,10);
+    const todayN = allStudents.filter(s => s.registeredAt && s.registeredAt.startsWith(today)).length;
+    document.getElementById("todayCount").textContent = todayN;
+  }
+
+  function renderTable(students) {
+    document.getElementById("loading").style.display = "none";
+    if (students.length === 0) {
+      document.getElementById("emptyState").style.display = "block";
+      return;
+    }
+    document.getElementById("studentsTable").style.display = "table";
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = students.map((s, i) => `
+      <tr>
+        <td><strong>${i + 1}</strong></td>
+        <td><strong>${s.fullName}</strong></td>
+        <td dir="ltr">${s.phone}</td>
+        <td dir="ltr" style="font-size:0.82rem">${s.email}</td>
+        <td><span class="badge badge-green">${s.level}</span></td>
+        <td><span class="badge badge-blue">${s.course}</span></td>
+        <td style="color:var(--muted);font-size:0.82rem">${s.registeredAt}</td>
+      </tr>
+    `).join("");
+  }
+
+  function filterTable() {
+    const q = document.getElementById("searchBox").value.trim().toLowerCase();
+    if (!q) { renderTable(allStudents); return; }
+    const filtered = allStudents.filter(s =>
+      s.fullName.toLowerCase().includes(q) ||
+      s.phone.includes(q) ||
+      s.email.toLowerCase().includes(q) ||
+      s.course.includes(q)
+    );
+    renderTable(filtered);
+  }
+
+  async function downloadExcel() {
+    try {
+      const res = await fetch(`${BACKEND}/download`);
+      if (!res.ok) { showToast("لا يوجد بيانات للتحميل", "error"); return; }
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `طلاب_المعهد_${new Date().toISOString().slice(0,10)}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تحميل ملف Excel بنجاح ✓");
+    } catch(e) {
+      showToast("خطأ أثناء التحميل", "error");
+    }
+  }
+
+  loadStudents();
+  setInterval(loadStudents, 30000);
+</script>
+</body>
+</html>

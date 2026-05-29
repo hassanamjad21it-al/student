@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تسجيل الطلاب – المعهد</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0d2240;
+      --blue:   #1a4a8a;
+      --accent: #e8a020;
+      --light:  #f0f6ff;
+      --white:  #ffffff;
+      --text:   #1c2b3a;
+      --muted:  #6b7f96;
+      --green:  #1a7a4a;
+      --red:    #c0392b;
+      --radius: 14px;
+      --shadow: 0 8px 40px rgba(13,34,64,0.13);
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 20% 10%, rgba(26,74,138,0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(232,160,32,0.15) 0%, transparent 60%),
+        linear-gradient(160deg, #0d2240 0%, #091828 100%);
+      z-index: 0;
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: drift 14s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    .blob-1 { width:420px; height:420px; background:#1a4a8a; top:-80px; left:-80px; animation-delay:0s; }
+    .blob-2 { width:300px; height:300px; background:#e8a020; bottom:40px; right:-60px; animation-delay:4s; }
+    .blob-3 { width:200px; height:200px; background:#2a6fd4; top:40%; right:5%; animation-delay:8s; }
+
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 700px;
+      padding: 40px 20px 60px;
+    }
+
+    .header { text-align: center; margin-bottom: 36px; }
+
+    .logo-ring {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+      box-shadow: 0 0 0 8px rgba(232,160,32,0.18), 0 12px 40px rgba(0,0,0,0.3);
+      font-size: 38px;
+    }
+    .header h1 {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 2rem; font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.5px;
+    }
+    .header p { color: rgba(255,255,255,0.55); font-size: 0.95rem; margin-top: 6px; }
+
+    .card {
+      background: rgba(255,255,255,0.96);
+      border-radius: 22px;
+      padding: 42px 44px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .section-label {
+      font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 1.5px; color: var(--blue);
+      text-transform: uppercase; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after {
+      content: ''; flex: 1;
+      height: 1px; background: linear-gradient(to left, transparent, #d0daea);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .field  { display: flex; flex-direction: column; gap: 7px; }
+
+    label { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+    label span.req { color: var(--red); margin-right: 2px; }
+
+    input, select {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #d8e3ef;
+      border-radius: var(--radius);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem; color: var(--text);
+      background: #f7fbff;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none; direction: rtl;
+    }
+    input:focus, select:focus {
+      border-color: var(--blue);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(26,74,138,0.12);
+    }
+    input.error, select.error { border-color: var(--red); background: #fff5f5; }
+
+    .err-msg { font-size: 0.78rem; color: var(--red); display: none; }
+    .err-msg.show { display: block; }
+
+    .divider { height: 1px; background: #e8eef6; margin: 28px 0; }
+
+    .btn-submit {
+      width: 100%; padding: 15px; border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(130deg, #1a4a8a 0%, #0d2e60 100%);
+      color: var(--white);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      box-shadow: 0 6px 20px rgba(13,46,96,0.3);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(13,46,96,0.38); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .toast {
+      position: fixed; top: 24px; left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      padding: 14px 28px; border-radius: 50px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem; font-weight: 600; color: #fff;
+      z-index: 9999;
+      transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+    .toast.show  { transform: translateX(-50%) translateY(0); }
+    .toast.success { background: linear-gradient(120deg, #1a7a4a, #23a05e); }
+    .toast.error   { background: linear-gradient(120deg, #c0392b, #e74c3c); }
+
+    .success-screen {
+      display: none; flex-direction: column; align-items: center;
+      text-align: center; padding: 20px 0 10px; gap: 14px;
+    }
+    .success-screen.show { display: flex; }
+
+    .check-circle {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: linear-gradient(135deg, #1a7a4a, #23c476);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 8px 30px rgba(26,122,74,0.3);
+      animation: pop 0.5s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+    .success-screen h2 { font-size: 1.5rem; color: var(--navy); font-weight: 700; }
+    .success-screen p  { color: var(--muted); font-size: 0.9rem; max-width: 340px; line-height: 1.7; }
+
+    .btn-again {
+      padding: 12px 32px;
+      border: 2px solid var(--blue); border-radius: var(--radius);
+      background: transparent; color: var(--blue);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s, color 0.2s; margin-top: 6px;
+    }
+    .btn-again:hover { background: var(--blue); color: #fff; }
+
+    .spinner {
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer {
+      text-align: center; margin-top: 28px;
+      color: rgba(255,255,255,0.35); font-size: 0.8rem;
+    }
+
+    @media (max-width: 540px) {
+      .card { padding: 28px 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .header h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+<div class="toast" id="toast"></div>
+
+<div class="page">
+  <div class="header">
+    <div class="logo-ring">🎓</div>
+    <h1>تسجيل الطلاب الجدد</h1>
+    <p>يُرجى تعبئة جميع الحقول المطلوبة بدقة</p>
+  </div>
+
+  <div class="card">
+    <div id="formSection">
+      <div class="section-label">📋 البيانات الشخصية</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>الاسم الكامل <span class="req">*</span></label>
+          <input type="text" id="fullName" placeholder="مثال: أحمد علي حسن"/>
+          <span class="err-msg" id="err-fullName">الرجاء إدخال الاسم</span>
+        </div>
+        <div class="field">
+          <label>رقم الهاتف <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="07xxxxxxxx"/>
+          <span class="err-msg" id="err-phone">رقم غير صحيح</span>
+        </div>
+      </div>
+
+      <br/>
+      <div class="grid-1">
+        <div class="field">
+          <label>البريد الإلكتروني <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="example@email.com" dir="ltr"/>
+          <span class="err-msg" id="err-email">الرجاء إدخال بريد صحيح</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">🎓 البيانات الدراسية</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>المرحلة الدراسية <span class="req">*</span></label>
+          <select id="level">
+            <option value="">-- اختر --</option>
+            <option>ابتدائي</option>
+            <option>متوسط</option>
+            <option>إعدادي</option>
+            <option>ثانوية</option>
+            <option>جامعي</option>
+            <option>خريج</option>
+          </select>
+          <span class="err-msg" id="err-level">اختر المرحلة</span>
+        </div>
+        <div class="field">
+          <label>الكورس المطلوب <span class="req">*</span></label>
+          <select id="course">
+            <option value="">-- اختر --</option>
+            <option>لغة عربية</option>
+            <option>لغة إنجليزية</option>
+            <option>رياضيات</option>
+            <option>فيزياء</option>
+            <option>كيمياء</option>
+            <option>أحياء</option>
+            <option>حاسوب وبرمجة</option>
+            <option>تصميم جرافيك</option>
+            <option>محاسبة</option>
+            <option>إدارة أعمال</option>
+          </select>
+          <span class="err-msg" id="err-course">اختر الكورس</span>
+        </div>
+      </div>
+
+      <br/>
+      <button class="btn-submit" id="submitBtn" onclick="submitForm()">
+        <span id="btnText">📩 إرسال التسجيل</span>
+      </button>
+    </div>
+
+    <div class="success-screen" id="successScreen">
+      <div class="check-circle">✓</div>
+      <h2>تم التسجيل بنجاح!</h2>
+      <p id="successMsg">شكراً لتسجيلك. سيتم التواصل معك قريباً.</p>
+      <button class="btn-again" onclick="resetForm()">⟵ تسجيل طالب آخر</button>
+    </div>
+  </div>
+
+  <div class="footer">جميع البيانات محفوظة ومؤمنة © معهد 2025</div>
+</div>
+
+<script>
+  const BACKEND = "http://localhost:5000"; // ← غيّر هذا عند النشر
+
+  function showToast(msg, type = "success") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove("show"), 3500);
+  }
+
+  function setErr(id, show) {
+    const inp = document.getElementById(id);
+    const err = document.getElementById("err-" + id);
+    if (show) { inp.classList.add("error"); err.classList.add("show"); }
+    else       { inp.classList.remove("error"); err.classList.remove("show"); }
+  }
+
+  function validate() {
+    let ok = true;
+    const fName  = document.getElementById("fullName").value.trim();
+    const phone  = document.getElementById("phone").value.trim();
+    const email  = document.getElementById("email").value.trim();
+    const level  = document.getElementById("level").value;
+    const course = document.getElementById("course").value;
+
+    setErr("fullName", !fName);
+    if (!fName) ok = false;
+    const phoneOk = /^07\d{8,9}$/.test(phone);
+    setErr("phone", !phoneOk);
+    if (!phoneOk) ok = false;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    setErr("email", !emailOk);
+    if (!emailOk) ok = false;
+    setErr("level", !level);
+    if (!level) ok = false;
+    setErr("course", !course);
+    if (!course) ok = false;
+
+    return ok;
+  }
+
+  async function submitForm() {
+    if (!validate()) { showToast("يُرجى تصحيح الأخطاء أولاً", "error"); return; }
+
+    const btn = document.getElementById("submitBtn");
+    const txt = document.getElementById("btnText");
+    btn.disabled = true;
+    txt.innerHTML = '<div class="spinner"></div>';
+
+    const payload = {
+      fullName: document.getElementById("fullName").value.trim(),
+      phone:    document.getElementById("phone").value.trim(),
+      email:    document.getElementById("email").value.trim(),
+      level:    document.getElementById("level").value,
+      course:   document.getElementById("course").value,
+    };
+
+    try {
+      const res  = await fetch(`${BACKEND}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        document.getElementById("formSection").style.display = "none";
+        const sc = document.getElementById("successScreen");
+        sc.classList.add("show");
+        document.getElementById("successMsg").textContent =
+          `أهلاً ${payload.fullName}، تم تسجيلك في كورس "${payload.course}" بنجاح. سيتم التواصل معك على الرقم ${payload.phone}.`;
+      } else {
+        showToast(data.error || "حدث خطأ، حاول مجدداً", "error");
+        btn.disabled = false;
+        txt.textContent = "📩 إرسال التسجيل";
+      }
+    } catch(e) {
+      showToast("تعذّر الاتصال بالخادم – تأكد من تشغيله", "error");
+      btn.disabled = false;
+      txt.textContent = "📩 إرسال التسجيل";
+    }
+  }
+
+  function resetForm() {
+    ["fullName","phone","email"].forEach(id => {
+      document.getElementById(id).value = "";
+      setErr(id, false);
+    });
+    ["level","course"].forEach(id => {
+      document.getElementById(id).value = "";
+      setErr(id, false);
+    });
+    document.getElementById("formSection").style.display = "block";
+    document.getElementById("successScreen").classList.remove("show");
+    document.getElementById("submitBtn").disabled = false;
+    document.getElementById("btnText").textContent = "📩 إرسال التسجيل";
+  }
+</script>
+</body>
+</html>
